@@ -1,0 +1,1012 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}WhatsApp Clone - Chat{% endblock %}
+
+{% block content %}
+<!-- User data for JavaScript -->
+<script id="user-data" type="application/json">
+{
+    "id": {{ user.id }},
+    "username": "{{ user.username|escapejs }}",
+    "first_name": "{{ user.first_name|escapejs }}",
+    "last_name": "{{ user.last_name|escapejs }}",
+    "email": "{{ user.email|escapejs }}"
+}
+</script>
+
+<div class="whatsapp-container">
+    <!-- Sidebar -->
+    <div class="whatsapp-sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="user-profile">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <h3 id="user-name">{{ user.first_name }} {{ user.last_name }}</h3>
+                    <span class="user-status">Online</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn" id="new-chat-btn" title="New Chat">
+                    <i class="fas fa-comment-alt"></i>
+                </button>
+                <button class="action-btn" id="menu-btn" title="Menu">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" placeholder="Search or start new chat" class="search-input" id="chat-search">
+            </div>
+        </div>
+
+        <!-- Chat List -->
+        <div class="chat-list" id="chat-list">
+            <div class="welcome-message">
+                <i class="fas fa-comments welcome-icon"></i>
+                <h3>Welcome to WhatsApp Clone</h3>
+                <p>Start a conversation by clicking the new chat button</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="whatsapp-main">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-content">
+                <div class="whatsapp-logo">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h1>WhatsApp Clone</h1>
+                <p>Send and receive messages without keeping your phone online.</p>
+                <p>Use WhatsApp Clone on up to 4 linked devices and 1 phone at the same time.</p>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-lock"></i>
+                        <span>End-to-end encrypted</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <span>Group chats</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-file"></i>
+                        <span>File sharing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Header -->
+        <div class="chat-header" id="chat-header" style="display: none;">
+            <div class="chat-info">
+                <div class="chat-avatar" id="chat-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="chat-details">
+                    <h3 id="chat-name">Chat Name</h3>
+                    <span id="chat-status">Online</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="action-btn" title="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="action-btn" title="Video Call">
+                    <i class="fas fa-video"></i>
+                </button>
+                <button class="action-btn" title="Voice Call">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="action-btn" title="More">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messages-container" style="display: none;">
+            <!-- Messages will be loaded here -->
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
+            <div class="typing-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="typing-content">
+                <span id="typing-text">Someone is typing</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Input -->
+        <div class="message-input-area" id="message-input-area" style="display: none;">
+            <div class="reply-preview" id="reply-preview" style="display: none;">
+                <div class="reply-content">
+                    <div class="reply-header">
+                        <i class="fas fa-reply"></i>
+                        <span>Replying to <strong id="reply-sender"></strong></span>
+                        <button type="button" id="cancel-reply" class="cancel-reply">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="reply-text" id="reply-text"></div>
+                </div>
+            </div>
+            
+            <div class="emoji-picker" id="emoji-picker" style="display: none;">
+                <div class="emoji-grid">
+                    <span class="emoji" data-emoji="😀">😀</span>
+                    <span class="emoji" data-emoji="😂">😂</span>
+                    <span class="emoji" data-emoji="😍">😍</span>
+                    <span class="emoji" data-emoji="🥰">🥰</span>
+                    <span class="emoji" data-emoji="😊">😊</span>
+                    <span class="emoji" data-emoji="😎">😎</span>
+                    <span class="emoji" data-emoji="🤔">🤔</span>
+                    <span class="emoji" data-emoji="😢">😢</span>
+                    <span class="emoji" data-emoji="😭">😭</span>
+                    <span class="emoji" data-emoji="😡">😡</span>
+                    <span class="emoji" data-emoji="👍">👍</span>
+                    <span class="emoji" data-emoji="👎">👎</span>
+                    <span class="emoji" data-emoji="❤️">❤️</span>
+                    <span class="emoji" data-emoji="💯">💯</span>
+                    <span class="emoji" data-emoji="🔥">🔥</span>
+                    <span class="emoji" data-emoji="✨">✨</span>
+                    <span class="emoji" data-emoji="🎉">🎉</span>
+                    <span class="emoji" data-emoji="💪">💪</span>
+                    <span class="emoji" data-emoji="🙏">🙏</span>
+                    <span class="emoji" data-emoji="👏">👏</span>
+                </div>
+            </div>
+            
+            <form id="message-form" class="message-form">
+                {% csrf_token %}
+                <button type="button" id="emoji-btn" class="emoji-btn">
+                    <i class="far fa-smile"></i>
+                </button>
+                <button type="button" id="attach-btn" class="attach-btn">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <textarea id="message-input" placeholder="Type a message..." rows="1"></textarea>
+                <button type="submit" id="send-btn" class="send-btn" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+                <input type="file" id="file-input-hidden" style="display: none;" accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+                <input type="hidden" id="reply-to-input" name="reply_to" value="">
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- New Chat Modal -->
+<div class="modal-overlay" id="new-chat-modal" style="display: none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>New Chat</h3>
+            <button class="modal-close" id="close-modal-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="user-search-input" placeholder="Search contacts...">
+                </div>
+            </div>
+            <div class="contacts-list" id="user-search-results">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu" id="context-menu" style="display: none;">
+    <div class="context-item" data-action="reply">
+        <i class="fas fa-reply"></i>
+        <span>Reply</span>
+    </div>
+    <div class="context-item" data-action="forward">
+        <i class="fas fa-share"></i>
+        <span>Forward</span>
+    </div>
+    <div class="context-item" data-action="copy">
+        <i class="fas fa-copy"></i>
+        <span>Copy</span>
+    </div>
+    <div class="context-item" data-action="delete">
+        <i class="fas fa-trash"></i>
+        <span>Delete</span>
+    </div>
+</div>
+
+<style>
+:root {
+    --whatsapp-green: #25D366;
+    --whatsapp-green-dark: #128C7E;
+    --whatsapp-teal: #075E54;
+    --whatsapp-light-green: #DCF8C6;
+    --whatsapp-blue: #34B7F1;
+    --whatsapp-gray: #ECE5DD;
+    --whatsapp-dark-gray: #3B4A54;
+    --whatsapp-light-gray: #F0F2F5;
+    --white: #FFFFFF;
+    --text-primary: #111B21;
+    --text-secondary: #667781;
+    --border-color: #E9EDEF;
+    --shadow: 0 2px 10px rgba(0,0,0,0.1);
+    --shadow-hover: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--whatsapp-gray);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.whatsapp-container {
+    display: flex;
+    height: 100vh;
+    background: var(--whatsapp-gray);
+}
+
+/* Sidebar Styles */
+.whatsapp-sidebar {
+    width: 400px;
+    background: var(--white);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 20px 16px;
+    background: var(--whatsapp-light-gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--whatsapp-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-info h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.user-status {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: rgba(0,0,0,0.05);
+    color: var(--text-primary);
+}
+
+/* Search Styles */
+.search-container {
+    padding: 8px 12px;
+    background: var(--white);
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--whatsapp-light-gray);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.search-icon {
+    color: var(--text-secondary);
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.search-input {
+    border: none;
+    background: none;
+    outline: none;
+    flex: 1;
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.search-input::placeholder {
+    color: var(--text-secondary);
+}
+
+/* Chat List Styles */
+.chat-list {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--white);
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.welcome-icon {
+    font-size: 64px;
+    color: var(--whatsapp-green);
+    margin-bottom: 20px;
+}
+
+.welcome-message h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.2s ease;
+}
+
+.chat-item:hover {
+    background: var(--whatsapp-light-gray);
+}
+
+.chat-item.active {
+    background: var(--whatsapp-light-green);
+}
+
+.chat-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--whatsapp-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    margin-right: 12px;
+}
+
+.chat-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.chat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-header-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.chat-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.chat-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.chat-preview {
+    font-size: 14px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.unread-count {
+    background: var(--whatsapp-green);
+    color: white;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Main Chat Area */
+.whatsapp-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+}
+
+.welcome-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--whatsapp-light-gray);
+    text-align: center;
+    padding: 40px;
+}
+
+.welcome-content {
+    max-width: 460px;
+}
+
+.whatsapp-logo {
+    font-size: 120px;
+    color: var(--whatsapp-green);
+    margin-bottom: 30px;
+}
+
+.welcome-screen h1 {
+    font-size: 36px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    font-weight: 300;
+}
+
+.welcome-screen p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.feature-list {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.feature-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.feature-item i {
+    font-size: 24px;
+    color: var(--whatsapp-green);
+}
+
+/* Chat Header */
+.chat-header {
+    padding: 12px 16px;
+    background: var(--whatsapp-light-gray);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-details h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.chat-details span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.chat-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Messages Container */
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-opacity='0.03'%3E%3Cpolygon fill='%23000' points='50 0 60 40 100 50 60 60 50 100 40 60 0 50 40 40'/%3E%3C/g%3E%3C/svg%3E");
+    background-color: #E5DDD5;
+}
+
+.message {
+    margin-bottom: 12px;
+    display: flex;
+}
+
+.message.sent {
+    justify-content: flex-end;
+}
+
+.message.received {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 65%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    position: relative;
+    word-wrap: break-word;
+}
+
+.message.sent .message-bubble {
+    background: var(--whatsapp-light-green);
+    border-bottom-right-radius: 2px;
+}
+
+.message.received .message-bubble {
+    background: var(--white);
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+}
+
+.message-content {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.message-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.message-status i {
+    font-size: 12px;
+}
+
+.status-sent {
+    color: var(--text-secondary);
+}
+
+.status-delivered {
+    color: var(--text-secondary);
+}
+
+.status-read {
+    color: var(--whatsapp-blue);
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #E5DDD5;
+}
+
+.typing-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--whatsapp-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+}
+
+.typing-content {
+    background: var(--white);
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+}
+
+.typing-dots {
+    display: flex;
+    gap: 2px;
+}
+
+.typing-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(-10px);
+    }
+}
+
+/* Message Input */
+.message-input-area {
+    padding: 12px 20px;
+    background: var(--whatsapp-light-gray);
+    border-top: 1px solid var(--border-color);
+}
+
+.message-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--white);
+    border-radius: 24px;
+    margin: 8px;
+}
+
+.input-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    border-radius: 24px;
+    padding: 8px 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.input-action-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.input-action-btn:hover {
+    background: rgba(0,0,0,0.05);
+    color: var(--text-primary);
+}
+
+.message-input-wrapper {
+    flex: 1;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.message-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 15px;
+    line-height: 1.4;
+    padding: 8px 0;
+    background: none;
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+.message-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.send-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--whatsapp-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.send-btn:hover {
+    background: var(--whatsapp-green-dark);
+}
+
+.send-btn:disabled {
+    background: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-container {
+    background: var(--white);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: var(--shadow-hover);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--whatsapp-green);
+    color: white;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.contacts-list {
+    margin-top: 16px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.contact-item:hover {
+    background: var(--whatsapp-light-gray);
+}
+
+.contact-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--whatsapp-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    margin-right: 12px;
+}
+
+.contact-info h4 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.contact-info p {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Context Menu */
+.context-menu {
+    position: fixed;
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-hover);
+    padding: 8px 0;
+    z-index: 1001;
+    min-width: 160px;
+}
+
+.context-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.context-item:hover {
+    background: var(--whatsapp-light-gray);
+}
+
+.context-item i {
+    width: 16px;
+    color: var(--text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .whatsapp-sidebar {
+        width: 100%;
+        position: absolute;
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .whatsapp-sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .feature-list {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .welcome-screen h1 {
+        font-size: 28px;
+    }
+    
+    .whatsapp-logo {
+        font-size: 80px;
+    }
+}
+
+/* Scrollbar Styles */
+.chat-list::-webkit-scrollbar,
+.messages-container::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-list::-webkit-scrollbar-track,
+.messages-container::-webkit-scrollbar-track,
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-list::-webkit-scrollbar-thumb,
+.messages-container::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+}
+
+.chat-list::-webkit-scrollbar-thumb:hover,
+.messages-container::-webkit-scrollbar-thumb:hover,
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,0,0,0.3);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/whatsapp-chat.js' %}"></script>
+{% endblock %}

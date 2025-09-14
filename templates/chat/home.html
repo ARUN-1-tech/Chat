@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MessageApp - Chat{% endblock %}
+
+{% block content %}
+<!-- User data for JavaScript -->
+<script id="user-data" type="application/json">
+{
+    "id": {{ user.id }},
+    "username": "{{ user.username|escapejs }}",
+    "first_name": "{{ user.first_name|escapejs }}",
+    "last_name": "{{ user.last_name|escapejs }}",
+    "email": "{{ user.email|escapejs }}"
+}
+</script>
+<div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name" id="user-name">Loading...</div>
+                    <div class="user-status" id="user-status">Online</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" id="new-chat-btn" title="New Chat">
+                    <i class="fas fa-comment-plus"></i>
+                </button>
+                <button class="header-btn" id="menu-btn" title="Menu">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <input type="text" class="search-input" id="search-input" placeholder="Search chats...">
+        </div>
+
+        <!-- Chat List -->
+        <div class="chat-list" id="chat-list">
+            <div class="loading-placeholder">
+                <div class="loading-text">Loading chats...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area" id="chat-area">
+        <!-- Chat Header -->
+        <div class="chat-header" id="chat-header" style="display: none;">
+            <button class="back-btn" id="back-btn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="chat-avatar" id="chat-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="chat-header-info">
+                <div class="chat-title" id="chat-title">Select a chat</div>
+                <div class="chat-status" id="chat-status-text">Click on a chat to start messaging</div>
+            </div>
+            <div class="chat-actions">
+                <button class="header-btn" id="search-messages-btn" title="Search Messages">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="header-btn" id="chat-info-btn" title="Chat Info">
+                    <i class="fas fa-info-circle"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h2>Welcome to MessageApp</h2>
+                <p>Select a chat from the sidebar to start messaging, or create a new chat to get started.</p>
+                <button class="btn btn-primary" id="start-chat-btn">
+                    <i class="fas fa-plus"></i>
+                    Start New Chat
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messages-container" style="display: none;">
+            <!-- Messages will be loaded here -->
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
+            <span id="typing-text">Someone is typing</span>
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <!-- Message Input -->
+        <div class="message-input-container" id="message-input-container" style="display: none;">
+            <form id="message-form" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <button type="button" class="input-btn attach-btn" id="attach-btn" title="Attach File">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <textarea class="message-input" id="message-input" name="content" placeholder="Type a message..." rows="1"></textarea>
+                <input type="file" id="file-input-hidden" name="file" style="display: none;" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt">
+                <input type="hidden" id="reply-to-input" name="reply_to" value="">
+                <button type="submit" class="input-btn send-btn" id="send-btn" title="Send Message" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- New Chat Modal -->
+<div class="modal" id="new-chat-modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Start New Chat</h3>
+            <button class="modal-close" id="close-modal-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="search-container">
+                <input type="text" class="search-input" id="user-search-input" placeholder="Search users...">
+            </div>
+            <div class="user-list" id="user-search-results">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Input (Hidden) -->
+<input type="file" id="file-input" style="display: none;" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt">
+
+<style>
+.welcome-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--chat-bg);
+    text-align: center;
+    padding: 40px;
+}
+
+.welcome-content {
+    max-width: 400px;
+}
+
+.welcome-icon {
+    font-size: 64px;
+    color: var(--primary-color);
+    margin-bottom: 24px;
+}
+
+.welcome-content h2 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+.welcome-content p {
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    line-height: 1.6;
+}
+
+.loading-placeholder {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--white);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: var(--shadow-hover);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    background: var(--background-color);
+    color: var(--text-primary);
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.user-list {
+    margin-top: 16px;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.user-item:hover {
+    background: var(--background-color);
+}
+
+.user-item .user-avatar {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+}
+
+.user-item .user-info {
+    flex: 1;
+}
+
+.user-item .user-name {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.user-item .user-email {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

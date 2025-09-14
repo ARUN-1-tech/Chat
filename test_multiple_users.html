@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-User Testing - Django Messaging App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .method {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .method h3 {
+            color: #007bff;
+            margin-top: 0;
+        }
+        .steps {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .url-box {
+            background: #f1f3f4;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Multi-User Testing Guide</h1>
+        <p>Test your Django Messaging App with multiple users simultaneously, just like WhatsApp!</p>
+
+        <div class="method">
+            <h3>Method 1: Different Browsers (Recommended)</h3>
+            <div class="steps">
+                <ol>
+                    <li>Open <strong>Chrome</strong>: <div class="url-box">http://127.0.0.1:8000</div></li>
+                    <li>Register/Login as <strong>User 1</strong> (e.g., john@example.com)</li>
+                    <li>Open <strong>Firefox</strong>: <div class="url-box">http://127.0.0.1:8000</div></li>
+                    <li>Register/Login as <strong>User 2</strong> (e.g., jane@example.com)</li>
+                    <li>Now you can chat between the two users!</li>
+                </ol>
+            </div>
+            <div class="success">
+                ✅ <strong>Best Option:</strong> Each browser maintains separate sessions automatically.
+            </div>
+        </div>
+
+        <div class="method">
+            <h3>Method 2: Incognito/Private Windows</h3>
+            <div class="steps">
+                <ol>
+                    <li>Open normal Chrome window: Login as User 1</li>
+                    <li>Open <strong>Incognito window</strong> (Ctrl+Shift+N): Login as User 2</li>
+                    <li>Both users can now interact simultaneously</li>
+                </ol>
+            </div>
+            <div class="note">
+                💡 <strong>Tip:</strong> Incognito windows don't share cookies/sessions with normal windows.
+            </div>
+        </div>
+
+        <div class="method">
+            <h3>Method 3: Chrome Profiles</h3>
+            <div class="steps">
+                <ol>
+                    <li>Create multiple Chrome profiles (Chrome Settings → Manage People)</li>
+                    <li>Open each profile in separate windows</li>
+                    <li>Login with different users in each profile</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="method">
+            <h3>Method 4: Different Devices/Computers</h3>
+            <div class="steps">
+                <ol>
+                    <li>Find your computer's IP address: <code>ipconfig</code> (Windows) or <code>ifconfig</code> (Mac/Linux)</li>
+                    <li>Update Django settings to allow external connections</li>
+                    <li>Access from other devices: <div class="url-box">http://YOUR_IP:8000</div></li>
+                </ol>
+            </div>
+            <div class="warning">
+                ⚠️ <strong>Note:</strong> Requires network configuration changes.
+            </div>
+        </div>
+
+        <div class="method">
+            <h3>Quick Test Users</h3>
+            <p>Create these test accounts for easy multi-user testing:</p>
+            <div class="steps">
+                <ul>
+                    <li><strong>User 1:</strong> john@test.com / password123</li>
+                    <li><strong>User 2:</strong> jane@test.com / password123</li>
+                    <li><strong>User 3:</strong> bob@test.com / password123</li>
+                    <li><strong>User 4:</strong> alice@test.com / password123</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="success">
+            <h3>🎉 What You Can Test:</h3>
+            <ul>
+                <li>✅ Real-time messaging between users</li>
+                <li>✅ Friend requests and acceptance</li>
+                <li>✅ Online/offline status</li>
+                <li>✅ Multiple chat rooms</li>
+                <li>✅ Profile updates</li>
+                <li>✅ Notifications</li>
+            </ul>
+        </div>
+
+        <div class="note">
+            <h3>💡 Pro Tips:</h3>
+            <ul>
+                <li>Use <strong>different browsers</strong> for the easiest setup</li>
+                <li>Keep both windows visible to see real-time updates</li>
+                <li>Test friend requests between the users first</li>
+                <li>Try sending messages and see them appear instantly</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
